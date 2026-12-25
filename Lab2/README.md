@@ -1,59 +1,18 @@
-# Lab 2 — Single-Agent Reinforcement Learning (FrozenLake)
+# Lab 2: Q-learning và SARSA trên FrozenLake
 
-Giảng viên: PhD Nguyễn Thị Khánh Tiên (tienntk@ut.edu.vn)
-
-## 1. Tổng quan
-
-Lab này cài đặt hai thuật toán Temporal Difference Control trên môi trường FrozenLake
-(Gymnasium): **Q-learning** (off-policy) và **SARSA** (on-policy). Mục tiêu là hiểu bản
-chất Q-table, chính sách ε-greedy, và sự khác biệt giữa học theo hành động thực tế
-(SARSA) và hành động tối ưu giả định (Q-learning).
-
-**Môi trường:** FrozenLake-v1 (state space rời rạc 16 hoặc 64 ô, action space rời rạc 4
-hướng, reward +1 khi tới đích, có thể bật `is_slippery=True` để môi trường ngẫu nhiên).
-
-## 2. Cấu trúc thư mục
+Trạng thái: bản khung. Hàm chưa cài đặt sẽ báo NotImplementedError.
 
 ```
-lab2-frozenlake/
-├── README.md
-├── requirements.txt
-├── .gitignore
-├── src/
-│   ├── envs/
-│   │   └── frozenlake_setup.py     # khởi tạo env, in state/action space, reward, terminal
-│   ├── agents/
-│   │   ├── q_learning.py           # Q-table, epsilon-greedy, update off-policy
-│   │   └── sarsa.py                # Q-table, epsilon-greedy, update on-policy
-│   └── utils/
-│       └── plotting.py             # vẽ learning curve chung cho 2 thuật toán
-├── notebooks/
-│   └── 01_qlearning_vs_sarsa.ipynb
-├── results/
-│   ├── data/                       # Q-table đã train, log reward/episode
-│   └── plots/                      # learning curve, so sánh epsilon decay
-└── reports/                        # trả lời 5 câu hỏi (mục C đề bài)
+config/     tham số chung
+core/       môi trường, vẽ biểu đồ, chỉ số
+src/        policies, q_learning, sarsa, evaluate, experiments
+phases/     lý thuyết, thuật toán, câu hỏi (qa.md)
+notebooks/  trình bày trên lớp, 1 notebook mỗi phase
+results/    kết quả thực nghiệm
+reports/    báo cáo
+tests/      kiểm thử
 ```
 
-## 3. Cài đặt
+Thứ tự làm: env_factory → policies → q_learning → sarsa → evaluate → metrics, plotting → experiments → notebooks → báo cáo.
 
-```bash
-cd đường_dẫn_đến/lab2-frozenlake
-python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-```
-
-## 4. Cách chạy
-
-```bash
-python -m src.agents.q_learning --episodes 5000 --is-slippery false
-python -m src.agents.sarsa --episodes 5000 --is-slippery false
-
-# So sánh 2 thuật toán trên cùng 1 biểu đồ, với is_slippery=True
-python -m src.agents.q_learning --episodes 5000 --is-slippery true
-python -m src.agents.sarsa --episodes 5000 --is-slippery true
-```
-
-Learning curve của cả hai thuật toán được vẽ chung trên một biểu đồ (`results/plots/`)
-để so sánh trực tiếp, theo đúng yêu cầu Bài 2 của đề.
+Cài đặt: `pip install -r requirements.txt`
