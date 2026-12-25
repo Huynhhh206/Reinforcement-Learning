@@ -1,4 +1,6 @@
-gymnasium
+gymnasium[box2d]
 numpy
 matplotlib
 torch
+jupyter
+pytest

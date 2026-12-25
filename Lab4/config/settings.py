@@ -1,0 +1,8 @@
+"""Shared experiment parameters."""
+GAMMA = 0.99
+LR = 1e-3
+BATCH_SIZE = 64
+BUFFER_SIZE = 10000
+TARGET_UPDATE = 200
+EPSILON_DECAY = 0.995
+SEEDS = (0, 1, 2)
