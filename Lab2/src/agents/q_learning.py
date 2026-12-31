@@ -12,20 +12,21 @@ Vi du:
 import argparse
 import numpy as np
 import gymnasium as gym
+from pathlib import Path
 
 from src.utils.plotting import plot_learning_curve
+from src.policies import epsilon_greedy, decay_epsilon
+from core.envs.env_factory import make_frozenlake
 
-
-def epsilon_greedy(q_table, state, epsilon, n_actions, rng):
-    if rng.random() < epsilon:
-        return rng.integers(n_actions)
-    return int(np.argmax(q_table[state]))
 
 
 def train_q_learning(episodes=5000, alpha=0.1, gamma=0.99,
                       epsilon_start=1.0, epsilon_min=0.01, epsilon_decay=0.999,
                       is_slippery=False, seed=42):
-    env = gym.make("FrozenLake-v1", is_slippery=is_slippery)
+    env = make_frozenlake(
+    is_slippery=is_slippery,
+    map_name="4x4"
+)
     n_states = env.observation_space.n
     n_actions = env.action_space.n
     q_table = np.zeros((n_states, n_actions))
@@ -39,19 +40,22 @@ def train_q_learning(episodes=5000, alpha=0.1, gamma=0.99,
         total_reward = 0.0
         done = False
         while not done:
-            action = epsilon_greedy(q_table, state, epsilon, n_actions, rng)
+            action = epsilon_greedy(q_table, state, epsilon, rng)
             next_state, reward, terminated, truncated, info = env.step(action)
             done = terminated or truncated
 
             # Off-policy target: dung max Q(s', .), khong phai action thuc te se chon
-            best_next = np.max(q_table[next_state])
-            td_target = reward + gamma * best_next
+            if terminated:
+                td_target = reward
+            else:
+                best_next = np.max(q_table[next_state])
+                td_target = reward + gamma * best_next
             q_table[state, action] += alpha * (td_target - q_table[state, action])
 
             state = next_state
             total_reward += reward
 
-        epsilon = max(epsilon_min, epsilon * epsilon_decay)
+        epsilon = decay_epsilon(epsilon, epsilon_min, epsilon_decay)
         rewards_per_episode.append(total_reward)
 
     env.close()
@@ -72,6 +76,8 @@ def main():
         episodes=args.episodes, alpha=args.alpha, gamma=args.gamma,
         epsilon_decay=args.epsilon_decay, is_slippery=args.is_slippery, seed=args.seed,
     )
+    Path("results/data").mkdir(parents=True, exist_ok=True)
+    Path("results/plots").mkdir(parents=True, exist_ok=True)
     np.save("results/data/q_learning_qtable.npy", q_table)
     plot_learning_curve(rewards, "Q-learning - FrozenLake", "results/plots/q_learning_curve.png")
     print(f"Ty le thang 100 episode cuoi: {np.mean(rewards[-100:]):.2%}")

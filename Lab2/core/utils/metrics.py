@@ -1,22 +1,23 @@
-"""Numbers used to compare the two algorithms."""
+import numpy as np
 
 
 def win_rate(rewards, last_n=100):
-    """
-    Ti le episode co reward > 0.
-    """
-    raise NotImplementedError("TODO")
+    rewards = np.asarray(rewards[-last_n:])
+    return np.mean(rewards > 0)
 
 
 def stability(rewards, last_n=100):
-    """
-    Do lech chuan; dung cho cau 5.
-    """
-    raise NotImplementedError("TODO")
+    rewards = np.asarray(rewards[-last_n:])
+    return np.std(rewards)
 
 
 def summarize(rewards, last_n=100):
-    """
-    Gop cac chi so thanh 1 dict.
-    """
-    raise NotImplementedError("TODO")
+    rewards = np.asarray(rewards[-last_n:], dtype=float)
+
+    return {
+        "win_rate": np.mean(rewards > 0),
+        "mean_reward": np.mean(rewards),
+        "stability": np.std(rewards),
+        "episodes": len(rewards)
+    }
+    pass
