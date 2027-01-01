@@ -49,7 +49,7 @@ Lab2/
 │   ├── envs/frozenlake_setup.py    # Khám phá FrozenLake + CLI
 │   ├── utils/plotting.py           # plot_learning_curve (matplotlib)
 │   ├── policies.py                 # Khung: epsilon_greedy, decay_epsilon
-│   ├── q_learning.py               # Khung: train_q_learning
+│   ├── q_learning.py               # API chung, ủy quyền train_q_learning cho src/agents
 │   ├── sarsa.py                    # API chung, ủy quyền train_sarsa cho src/agents
 │   ├── evaluate.py                 # Khung: evaluate_policy
 │   └── experiments.py              # Khung: run_comparison, run_epsilon_decay_sweep
