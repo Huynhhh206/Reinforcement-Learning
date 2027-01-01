@@ -2,7 +2,7 @@
 
 Cài đặt và so sánh **Q-learning (off-policy)** với **SARSA (on-policy)** trên môi trường lưới `FrozenLake-v1`, đi từ Q-table, ε-greedy, đánh giá chính sách đến thực nghiệm so sánh khi môi trường trơn (`is_slippery=True`) và quét `epsilon_decay`.
 
-> **Trạng thái:** Hai thuật toán chính đã cài đặt và chạy được tại `src/agents/q_learning.py` và `src/agents/sarsa.py`; tiện ích môi trường/vẽ biểu đồ ở `src/envs/frozenlake_setup.py`, `src/utils/plotting.py`. Các module khung trong `src/{policies,q_learning,sarsa,evaluate,experiments}.py`, `core/` và các test đang ở dạng TODO/skeleton (`NotImplementedError` / `pytest.skip("TODO")`).
+> **Trạng thái:** Hai thuật toán chạy được tại `src/agents/`. `src/sarsa.py` cung cấp cùng API huấn luyện SARSA bằng cách ủy quyền cho `src/agents/sarsa.py`; `src/q_learning.py` vẫn là khung TODO. Các helper policy, đánh giá, so sánh, metrics và plotting được triển khai trong `src/` và `core/`. Notebook 02 và 03 hướng dẫn chạy SARSA và thí nghiệm so sánh.
 
 ---
 
@@ -50,7 +50,7 @@ Lab2/
 │   ├── utils/plotting.py           # plot_learning_curve (matplotlib)
 │   ├── policies.py                 # Khung: epsilon_greedy, decay_epsilon
 │   ├── q_learning.py               # Khung: train_q_learning
-│   ├── sarsa.py                    # Khung: train_sarsa
+│   ├── sarsa.py                    # API chung, ủy quyền train_sarsa cho src/agents
 │   ├── evaluate.py                 # Khung: evaluate_policy
 │   └── experiments.py              # Khung: run_comparison, run_epsilon_decay_sweep
 ├── notebooks/
@@ -61,7 +61,7 @@ Lab2/
 │   ├── phase1_qlearning/           #   theory.md, algorithm.md, qa.md
 │   ├── phase2_sarsa/               #   theory.md, algorithm.md, qa.md
 │   └── phase3_comparison/          #   theory.md, algorithm.md, qa.md
-├── tests/                          # Khung test (pytest.skip TODO)
+├── tests/                          # Kiểm thử thuật toán, policy, môi trường và đánh giá
 │   ├── test_env.py
 │   ├── test_evaluate.py
 │   ├── test_metrics.py
@@ -134,6 +134,11 @@ python -m src.agents.sarsa --episodes 5000 --is-slippery false
 python -m src.agents.sarsa --episodes 5000 --is-slippery true --epsilon-decay 0.999
 ```
 
+Lệnh SARSA cũng đánh giá policy greedy trên 1.000 episode sau huấn luyện và in win rate,
+reward trung bình cùng số bước trung bình. Có thể gọi cùng thuật toán từ Python qua
+`src.sarsa.train_sarsa(...)` hoặc `src.agents.sarsa.train_sarsa(...)`; hai API dùng chung
+một triển khai.
+
 Tham số dòng lệnh dùng chung cho cả hai thuật toán:
 
 | Tham số | Mặc định | Ý nghĩa |
@@ -153,7 +158,26 @@ Tham số cố định trong script: `epsilon_start = 1.0`, `epsilon_min = 0.01`
 - `results/plots/q_learning_curve.png` / `results/plots/sarsa_curve.png` — reward theo episode kèm trung bình trượt 100.
 - In ra màn hình tỉ lệ thắng trung bình của 100 episode cuối.
 
-> Thư mục `results/data/` và `results/plots/` phải tồn tại trước khi chạy (repo đã có sẵn qua `.gitkeep`).
+> Các lệnh huấn luyện và so sánh tự tạo thư mục đầu ra nếu cần.
+
+### So sánh Q-learning và SARSA
+
+Chạy từ thư mục `Lab2/` để so sánh hai thuật toán trên cùng seed/tham số và vẽ trung bình
+learning curve của chúng lên một biểu đồ:
+
+```bash
+python -c "from src.experiments import run_comparison; run_comparison(is_slippery=True, epsilon_decay=0.999)"
+```
+
+Thay đổi `epsilon_decay` để khảo sát tốc độ giảm khám phá, hoặc quét nhiều giá trị trong một
+lần chạy:
+
+```bash
+python -c "from src.experiments import run_epsilon_decay_sweep; run_epsilon_decay_sweep(decay_values=(0.99, 0.999, 0.9999), is_slippery=True)"
+```
+
+Biểu đồ so sánh được lưu trong `results/phase3_comparison/`; có thể đổi số episode, seed và
+`is_slippery` bằng các tham số của `run_comparison` / `run_epsilon_decay_sweep`.
 
 ### 4.4. Siêu tham số dùng chung
 
@@ -183,20 +207,14 @@ Mở lần lượt `01_qlearning.ipynb` → `02_sarsa.ipynb` → `03_comparison.
 pytest -v
 ```
 
-### 4.7. Các module đang ở dạng khung
+### 4.7. Module còn ở dạng khung
 
-Các hàm sau đã có chữ ký nhưng chưa cài đặt (`NotImplementedError` / `pytest.skip("TODO")`):
+`src/q_learning.py` vẫn là khung `NotImplementedError`; bản chạy được và CLI Q-learning nằm tại
+`src/agents/q_learning.py`. SARSA dùng `src/agents/sarsa.py` làm triển khai duy nhất; `src/sarsa.py`
+chuyển tiếp cùng API, mặc định và kết quả trả về.
 
-- `src/policies.py`: `epsilon_greedy(q_table, state, epsilon, rng)`, `decay_epsilon(...)`
-- `src/q_learning.py`: `train_q_learning(...)`
-- `src/sarsa.py`: `train_sarsa(...)`
-- `src/evaluate.py`: `evaluate_policy(q_table, episodes=100, is_slippery=False, seed=123)`
-- `src/experiments.py`: `run_comparison(is_slippery, seeds)`, `run_epsilon_decay_sweep(decays=(0.99, 0.999, 0.9999))`
-- `core/envs/env_factory.py`: `make_frozenlake(...)`
-- `core/utils/metrics.py`: `win_rate`, `stability`, `summarize`
-- `core/utils/plotting.py`: `plot_learning_curve`, `plot_comparison`, `plot_policy`
-
-> Lưu ý: bản cài đặt chạy được hiện nằm ở `src/agents/`, không phải các file khung ở `src/`. Khi hoàn thiện khung, có thể giữ CLI trong `src/agents/` gọi lại các hàm dùng chung để tránh trùng lặp logic.
+> Hàm so sánh và biểu đồ learning curve chung nằm ở `src/experiments.py` và
+> `src/utils/plotting.py`.
 
 ---
 
@@ -210,7 +228,7 @@ Mỗi phase có tài liệu trong `phases/` gồm `theory.md` (lý thuyết), `a
 
 ### Phase 2 — SARSA (on-policy)
 - Chọn trước `a` ở đầu episode; sau mỗi bước chọn `a'` từ `s'` theo ε-greedy **trước khi cập nhật**, dùng target `r + γ · Q(s', a')`, rồi chuyển `(s, a) ← (s', a')`.
-- Code chạy được: `src/agents/sarsa.py`; tài liệu: `phases/phase2_sarsa/`, notebook `02_sarsa.ipynb`.
+- Code chạy được: `src/agents/sarsa.py` (API tương thích tại `src/sarsa.py`); tài liệu: `phases/phase2_sarsa/`, notebook `02_sarsa.ipynb`.
 
 ### Phase 3 — So sánh Q-learning vs SARSA
 - Train cả hai cùng seed/tham số, vẽ learning curve chung trên một biểu đồ; lặp lại với `is_slippery=True`; quét `epsilon_decay` (0.99, 0.999, 0.9999); tổng hợp reward trung bình, tỉ lệ thắng, độ lệch chuẩn.
@@ -220,7 +238,7 @@ Mỗi phase có tài liệu trong `phases/` gồm `theory.md` (lý thuyết), `a
 
 ## 6. Kiểm thử
 
-Các file test trong `tests/` hiện là khung với `pytest.skip("TODO")`:
+Các test hiện kiểm tra kích thước Q-table, số reward, SARSA next-action reuse, tính nhất quán hai API SARSA, cùng hành vi policy, đánh giá và môi trường:
 
 | File | Test dự kiến | Nội dung kiểm tra |
 |---|---|---|
