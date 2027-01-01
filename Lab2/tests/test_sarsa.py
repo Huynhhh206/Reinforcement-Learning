@@ -4,6 +4,7 @@ from types import SimpleNamespace
 import numpy as np
 
 from src.agents import sarsa
+from src.sarsa import train_sarsa as train_sarsa_api
 
 
 def test_q_table_shape():
@@ -11,6 +12,25 @@ def test_q_table_shape():
 
     assert q_table.shape == (16, 4)
     assert len(rewards) == 10
+
+
+def test_shared_sarsa_api_matches_agent():
+    parameters = {
+        "episodes": 8,
+        "alpha": 0.2,
+        "gamma": 0.95,
+        "epsilon_start": 0.8,
+        "epsilon_min": 0.05,
+        "epsilon_decay": 0.99,
+        "is_slippery": True,
+        "seed": 17,
+    }
+
+    shared_q_table, shared_rewards = train_sarsa_api(**parameters)
+    agent_q_table, agent_rewards = sarsa.train_sarsa(**parameters)
+
+    assert np.array_equal(shared_q_table, agent_q_table)
+    assert shared_rewards == agent_rewards
 
 
 def test_next_action_is_reused(monkeypatch):
